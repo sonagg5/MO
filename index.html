@@ -1,0 +1,203 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>لعبة الكلمات</title>
+<meta name="claude:search" content="لعبة لحفظ كلمات إنجليزي بالعربي. فيها كروت تقلبها للمراجعة وتحدي اختيار من متعدد مع نقاط وسلسلة إجابات صح. تشبه تطبيقات الفلاش كاردز وQuizlet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column, big word card on top, answer grid below. */
+:root{
+  --bg:#EDF3FA; --surface:#FFFFFF; --ink:#12213A; --muted:#5B6B85;
+  --accent:#2457E6; --accent-ink:#FFFFFF; --good:#13805A; --good-bg:#DDF3EA;
+  --bad:#B3261E; --bad-bg:#FBE3E1; --line:#D3DDEB; --streak:#E08A00;
+  --font-ar:'Cairo',system-ui,sans-serif; --font-en:'Space Grotesk','Cairo',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1A2E; --surface:#182843; --ink:#E8EEF9; --muted:#9AAAC4;
+  --accent:#7CA2FF; --accent-ink:#0F1A2E; --good:#5CD6A3; --good-bg:#12382B;
+  --bad:#FF8A80; --bad-bg:#4A2020; --line:#2B3F63; --streak:#FFB938; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A2E; --surface:#182843; --ink:#E8EEF9; --muted:#9AAAC4;
+  --accent:#7CA2FF; --accent-ink:#0F1A2E; --good:#5CD6A3; --good-bg:#12382B;
+  --bad:#FF8A80; --bad-bg:#4A2020; --line:#2B3F63; --streak:#FFB938; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ar);font-size:17px;line-height:1.6;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1{font-size:1.9rem;font-weight:800;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.en{font-family:var(--font-en);direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:.85rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:var(--accent);color:var(--accent-ink);font-size:1.05rem}
+.btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+.streak{color:var(--streak);font-weight:800}
+.word{text-align:center;padding:30px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px;justify-content:center}
+.word .big{font-size:2.4rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.speak{border:0;background:transparent;color:var(--accent);font-weight:700;padding:4px 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:380px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 8px;font-size:1.1rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.opt.good{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.card{perspective:900px;border:0;background:none;padding:0;width:100%}
+.card .word{cursor:pointer;min-height:200px}
+.score{font-size:3.4rem;font-weight:800;text-align:center;line-height:1.1}
+ul.miss{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.miss li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.note{min-height:1.6em;font-weight:700;text-align:center}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>لعبة الكلمات</h1>
+    <p class="sub">٧٢ كلمة إنجليزي في ٦ مجموعات. راجع بالكروت، وبعدين اختبر نفسك.</p>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const WORDS = {
+  "أساسيات":[["happy","سعيد"],["sad","حزين"],["big","كبير"],["small","صغير"],["fast","سريع"],["slow","بطيء"],["hot","ساخن"],["cold","بارد"],["new","جديد"],["old","قديم"],["easy","سهل"],["difficult","صعب"]],
+  "الحياة اليومية":[["house","بيت"],["water","ماء"],["friend","صديق"],["family","عائلة"],["morning","صباح"],["night","ليل"],["money","فلوس"],["time","وقت"],["door","باب"],["window","شباك"],["street","شارع"],["phone","هاتف"]],
+  "أفعال":[["learn","يتعلّم"],["forget","ينسى"],["remember","يتذكّر"],["travel","يسافر"],["build","يبني"],["choose","يختار"],["borrow","يستلف"],["arrive","يوصل"],["help","يساعد"],["wait","يستنى"],["understand","يفهم"],["decide","يقرّر"]],
+  "سفر":[["ticket","تذكرة"],["airport","مطار"],["passport","جواز سفر"],["luggage","شنط السفر"],["hotel","فندق"],["map","خريطة"],["price","سعر"],["trip","رحلة"],["flight","رحلة طيران"],["guide","مرشد"],["border","حدود"],["visa","تأشيرة"]],
+  "شغل":[["job","وظيفة"],["meeting","اجتماع"],["salary","مرتب"],["deadline","موعد نهائي"],["customer","عميل"],["boss","مدير"],["team","فريق"],["goal","هدف"],["skill","مهارة"],["report","تقرير"],["interview","مقابلة شغل"],["career","مسار مهني"]],
+  "مذاكرة":[["exam","امتحان"],["lesson","درس"],["homework","واجب"],["subject","مادة"],["grade","درجة"],["revise","يراجع"],["textbook","كتاب مدرسي"],["lecture","محاضرة"],["notes","ملاحظات"],["fail","يرسب"],["pass","ينجح"],["semester","فصل دراسي"]]
+};
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const app = document.getElementById('app');
+let known = new Set(store.get('known',[]));
+let best = store.get('best',0);
+let cats = new Set(Object.keys(WORDS));
+let dir = 'en';           // en = السؤال إنجليزي والإجابة عربي
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const pool = () => Object.entries(WORDS).filter(([c])=>cats.has(c)).flatMap(([,w])=>w);
+const allWords = () => Object.values(WORDS).flat();
+function speak(w){ try{ const u=new SpeechSynthesisUtterance(w); u.lang='en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+
+function home(){
+  const p = pool();
+  app.innerHTML = `
+  <div class="panel">
+    <div class="label">اختار المجموعات</div>
+    <div class="chips" id="chips">${Object.keys(WORDS).map(c=>`<button class="chip" aria-pressed="${cats.has(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="label">اتجاه الأسئلة</div>
+    <div class="chips" id="dirs">
+      <button class="chip" aria-pressed="${dir==='en'}" data-d="en">إنجليزي ← عربي</button>
+      <button class="chip" aria-pressed="${dir==='ar'}" data-d="ar">عربي ← إنجليزي</button>
+    </div>
+    <div class="sub" id="stat"></div>
+    <div class="row">
+      <button class="btn alt" id="study">مراجعة بالكروت</button>
+      <button class="btn" id="play">ابدأ التحدي</button>
+    </div>
+  </div>`;
+  const upd = () => {
+    const p = pool(); const k = p.filter(w=>known.has(w[0])).length;
+    document.getElementById('stat').textContent = `حفظت ${k} من ${p.length} كلمة · أعلى نتيجة ${best} من ١٠`;
+    document.getElementById('study').disabled = document.getElementById('play').disabled = p.length < 4;
+  };
+  upd();
+  document.getElementById('chips').onclick = e => { const b=e.target.closest('[data-c]'); if(!b) return;
+    const c=b.dataset.c; if(cats.has(c)){ if(cats.size>1) cats.delete(c);} else cats.add(c);
+    b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',cats.has(x.dataset.c))); upd(); };
+  document.getElementById('dirs').onclick = e => { const b=e.target.closest('[data-d]'); if(!b) return;
+    dir=b.dataset.d; b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===dir)); };
+  document.getElementById('study').onclick = study;
+  document.getElementById('play').onclick = play;
+}
+
+function study(){
+  // الكلمات اللي لسه ماتحفظتش تيجي الأول
+  let deck = shuffle(pool()); deck.sort((a,b)=>known.has(a[0])-known.has(b[0]));
+  let i=0, flipped=false;
+  const draw = () => {
+    if(i>=deck.length){ app.innerHTML=`<div class="panel"><div class="score">خلصت الكروت</div><p class="sub" style="text-align:center">عدد الكلمات المحفوظة دلوقتي: ${[...known].length}</p><div class="row"><button class="btn alt" id="h">الرئيسية</button><button class="btn" id="p">جرّب التحدي</button></div></div>`;
+      document.getElementById('h').onclick=home; document.getElementById('p').onclick=play; return; }
+    const [en,ar]=deck[i];
+    app.innerHTML = `
+    <div class="bar"><button class="btn alt" id="back" style="padding:6px 14px">رجوع</button><span>${i+1} / ${deck.length}</span></div>
+    <div class="track"><div class="fill" style="width:${i/deck.length*100}%"></div></div>
+    <button class="card" id="card" aria-label="اقلب الكارت"><div class="word">
+      ${flipped?`<div class="big">${esc(ar)}</div><div class="sub en">${esc(en)}</div>`:`<div class="big en">${esc(en)}</div><div class="sub">اضغط عشان تشوف المعنى</div>`}
+    </div></button>
+    <div class="row"><button class="speak" id="sp">🔊 انطق الكلمة</button></div>
+    <div class="row"><button class="btn alt" id="no">لسه</button><button class="btn" id="yes">حفظتها</button></div>`;
+    document.getElementById('back').onclick=home;
+    document.getElementById('card').onclick=()=>{flipped=!flipped; draw();};
+    document.getElementById('sp').onclick=()=>speak(en);
+    const next=ok=>{ if(ok) known.add(en); else known.delete(en); store.set('known',[...known]); i++; flipped=false; draw(); };
+    document.getElementById('yes').onclick=()=>next(true);
+    document.getElementById('no').onclick=()=>next(false);
+  };
+  draw();
+}
+
+function play(list){
+  const base = Array.isArray(list) ? list : shuffle(pool()).slice(0,10);
+  const total = base.length; const wrong=[];
+  let i=0, score=0, streak=0, locked=false;
+  const q = () => {
+    if(i>=total) return end();
+    const [en,ar] = base[i]; locked=false;
+    const ask = dir==='en' ? en : ar, ans = dir==='en' ? ar : en, idx = dir==='en'?1:0;
+    const distract = shuffle(allWords().filter(w=>w[0]!==en && w[idx]!==ans)).slice(0,3).map(w=>w[idx]);
+    const opts = shuffle([ans,...distract]);
+    app.innerHTML = `
+    <div class="bar"><span>سؤال ${i+1} من ${total}</span><span class="streak">${streak>1?'🔥 '+streak+' ورا بعض':''}</span><span>${score} نقطة</span></div>
+    <div class="track"><div class="fill" style="width:${i/total*100}%"></div></div>
+    <div class="word"><div class="big ${dir==='en'?'en':''}">${esc(ask)}</div>${dir==='en'?'<button class="speak" id="sp">🔊 انطق</button>':''}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt ${dir==='ar'?'en':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="note" id="note"></div>
+    <button class="btn" id="nx" hidden>التالي</button>`;
+    if(dir==='en') document.getElementById('sp').onclick=()=>speak(en);
+    document.querySelector('.opts').onclick = e => {
+      const b=e.target.closest('.opt'); if(!b||locked) return; locked=true;
+      const ok = b.dataset.o===ans;
+      document.querySelectorAll('.opt').forEach(x=>{ if(x.dataset.o===ans) x.classList.add('good'); });
+      const note=document.getElementById('note');
+      if(ok){ score++; streak++; known.add(en); note.textContent='صح! '; note.style.color='var(--good)'; speak(en); }
+      else { b.classList.add('bad'); streak=0; wrong.push([en,ar]); known.delete(en); note.textContent=`الإجابة الصح: ${ans}`; note.style.color='var(--bad)'; }
+      store.set('known',[...known]);
+      const nx=document.getElementById('nx'); nx.hidden=false; nx.textContent = i===total-1?'شوف النتيجة':'التالي'; nx.focus();
+      nx.onclick=()=>{i++; q();};
+    };
+  };
+  const end = () => {
+    if(!Array.isArray(list) && score>best){best=score; store.set('best',best);}
+    const msg = score===total?'ممتاز! كله صح':score>=total*0.7?'شغل حلو':'كمّل، بالتكرار هتحفظ';
+    app.innerHTML = `<div class="panel">
+      <div class="score">${score} / ${total}</div><p class="sub" style="text-align:center">${msg}</p>
+      ${wrong.length?`<div class="label">كلمات محتاجة مراجعة</div><ul class="miss">${wrong.map(([e,a])=>`<li><span class="en">${esc(e)}</span><span>${esc(a)}</span></li>`).join('')}</ul>`:''}
+      <div class="row">
+        <button class="btn alt" id="h">الرئيسية</button>
+        ${wrong.length?'<button class="btn alt" id="rw">جرّب الغلط تاني</button>':''}
+        <button class="btn" id="again">لعبة جديدة</button>
+      </div></div>`;
+    document.getElementById('h').onclick=home;
+    document.getElementById('again').onclick=()=>play();
+    const rw=document.getElementById('rw'); if(rw) rw.onclick=()=>play(shuffle(wrong));
+  };
+  q();
+}
+home();
+</script>
+
+</body></html>
